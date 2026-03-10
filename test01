@@ -1,0 +1,128 @@
+
+PROGRAM _INIT
+	colalm;
+	Reboot;
+	RebootPW;
+	(*�ꊇ�ُ팴���̔�������ѕ����̃C�x���g���O�o�� ����*)
+	ArEventLogGetIdent_0(Execute := TRUE, Name := '$$arlogusr');
+	ArEventLogWrite_0.Ident := ArEventLogGetIdent_0.Ident;
+	ArEventLogWrite_0.ObjectID := 'Collective Alarm';
+	ArEventLogWrite_0.AddDataFormat := arEVENTLOG_ADDFORMAT_TEXT;
+	(*
+	//�ꊇ�ُ팴���̔�������ѕ����̃C�x���g���O�o�� ���s�T���v��
+	IF Ng <> Ng_Buf THEN
+		strAddData:='Module Name';
+		IF NG THEN
+			ArEventLogWrite_0.EventId := userEVENTLOG_ERR_SYSTEM_OCCURRED;
+		ELSE
+			ArEventLogWrite_0.EventId := userEVENTLOG_ERR_SYSTEM_RESTORED;
+		END_IF
+		ArEventLogWrite_0(Execute := TRUE, AddDataSize := strlen(Data)+1);
+		ArEventLogWrite_0.Execute := FALSE;
+		Ng_Buf := Ng;
+	END_IF
+	*)
+	(*_INIT Generate Start*)
+	X_PLC161_CPU_Status.CollectiveAlarm := colalm;
+	usiVar;
+	 
+END_PROGRAM
+
+PROGRAM _CYCLIC
+	colalm := 0;
+	ArEventLogWrite_0.Execute := FALSE;
+	(*_CYCLIC Generate Start*)
+	FOR usiVar := 0 TO X_PLKNumber BY 1 DO
+		X_SystemInfo.MODNg[usiVar] := FALSE;
+	END_FOR;
+	colalm := colalm OR NOT X_PLC161_PLCDO8322_Status.ModuleOk;
+	X_SystemInfo.MODNg[1] := X_SystemInfo.MODNg[1] OR NOT X_PLC161_PLCDO8322_Status.ModuleOk;
+	PreValueCmp4EVENTLOG(X_PLC161_PLCDO8322_Status.ModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCDO8322_Status.ModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCDO8322_Status_buf.ModuleOk, ArEventLogWrite_0.Execute);
+	colalm := colalm OR NOT X_PLC161_PLCDO8322a_Status.ModuleOk;
+	X_SystemInfo.MODNg[2] := X_SystemInfo.MODNg[2] OR NOT X_PLC161_PLCDO8322a_Status.ModuleOk;
+	PreValueCmp4EVENTLOG(X_PLC161_PLCDO8322a_Status.ModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCDO8322a_Status.ModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCDO8322a_Status_buf.ModuleOk, ArEventLogWrite_0.Execute);
+	colalm := colalm OR NOT X_PLC161_PLCBC0083_Status.ModuleOk;
+	colalm := colalm OR NOT X_PLC161_PLCBC0083_Status.PSModuleOk;
+	colalm := colalm OR X_PLC161_PLCBC0083_Status.PSStatusInput01;
+	colalm := colalm OR X_PLC161_PLCBC0083_Status.PSStatusInput02;
+	X_SystemInfo.PWRNg[1] := NOT X_PLC161_PLCBC0083_Status.PSModuleOk;
+	X_SystemInfo.PLKNg[1] := NOT (X_PLC161_PLCBC0083_Status.ModuleOk);
+	X_SystemInfo.PLKRedunNg[1] := NOT (X_PLC161_PLCBC0083_Status.EthPhy1LinkOk AND X_PLC161_PLCBC0083_Status.EthPhy2LinkOk);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083_Status.ModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCBC0083_Status.ModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083_Status_buf.ModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083_Status.PSModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCBC0083_Status.PSModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083_Status_buf.PSModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083_Status.PSStatusInput01, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_PLCBC0083_Status.PSStatusInput01', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083_Status_buf.PSStatusInput01, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083_Status.PSStatusInput02, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_PLCBC0083_Status.PSStatusInput02', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083_Status_buf.PSStatusInput02, ArEventLogWrite_0.Execute);
+	colalm := colalm OR NOT X_PLC161_PLCBC0083a_Status.ModuleOk;
+	colalm := colalm OR NOT X_PLC161_PLCBC0083a_Status.PSModuleOk;
+	colalm := colalm OR X_PLC161_PLCBC0083a_Status.PSStatusInput01;
+	colalm := colalm OR X_PLC161_PLCBC0083a_Status.PSStatusInput02;
+	X_SystemInfo.PWRNg[2] := NOT X_PLC161_PLCBC0083a_Status.PSModuleOk;
+	X_SystemInfo.PLKNg[2] := NOT (X_PLC161_PLCBC0083a_Status.ModuleOk);
+	X_SystemInfo.PLKRedunNg[2] := NOT (X_PLC161_PLCBC0083a_Status.EthPhy1LinkOk AND X_PLC161_PLCBC0083a_Status.EthPhy2LinkOk);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083a_Status.ModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCBC0083a_Status.ModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083a_Status_buf.ModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083a_Status.PSModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_PLCBC0083a_Status.PSModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083a_Status_buf.PSModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083a_Status.PSStatusInput01, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_PLCBC0083a_Status.PSStatusInput01', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083a_Status_buf.PSStatusInput01, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_PLCBC0083a_Status.PSStatusInput02, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_PLCBC0083a_Status.PSStatusInput02', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_PLCBC0083a_Status_buf.PSStatusInput02, ArEventLogWrite_0.Execute);
+	colalm := colalm OR X_SystemInfo.Cyclic1Over;
+	colalm := colalm OR X_SystemInfo.Cyclic2Over;
+	colalm := colalm OR X_SystemInfo.Cyclic3Over;
+	colalm := colalm OR X_SystemInfo.Cyclic4Over;
+	colalm := colalm OR X_SystemInfo.Cyclic5Over;
+	colalm := colalm OR X_SystemInfo.Cyclic6Over;
+	colalm := colalm OR X_SystemInfo.Cyclic7Over;
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic1Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic1Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic1Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic2Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic2Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic2Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic3Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic3Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic3Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic4Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic4Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic4Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic5Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic5Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic5Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic6Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic6Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic6Over, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_SystemInfo.Cyclic7Over, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.Cyclic7Over', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.Cyclic7Over, ArEventLogWrite_0.Execute);
+	witness_delay(IN:=NOT X_PLC161_CPU_Status.WitnessEtherError, PT:=T#5s);
+	partner_delay(IN:=NOT X_PLC161_CPU_Status.PartnerEtherError, PT:=T#5s);
+	colalm := colalm OR NOT USINT_TO_BOOL(X_PLC161_CPU_Status.BatteryStatusCPU);
+	colalm := colalm OR X_PLC161_CPU_Status.StatusInput01;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.RIFModuleOk;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.RIFLinkOk;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.PLKModuleOk;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.PLKLinkOk01;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.PLKLinkOk02;
+	colalm := colalm OR NOT X_PLC161_CPU_Status.PLKRedundancyOk;
+	colalm := colalm OR NOT witness_delay.Q;
+	colalm := colalm OR NOT partner_delay.Q;
+	colalm := colalm OR X_PLC161_CPU_Status.NoBumpless;
+	X_SystemInfo.BatteryNgTemp := NOT USINT_TO_BOOL(X_PLC161_CPU_Status.BatteryStatusCPU);
+	X_SystemInfo.PWRNgTemp := X_PLC161_CPU_Status.StatusInput01;
+	X_SystemInfo.LinkNg := NOT X_PLC161_CPU_Status.RIFLinkOk;
+	X_SystemInfo.Primary := X_PLC161_CPU_Status.RIFPrimary;
+	X_SystemInfo.BatteryNg := X_SystemInfo.PriBatteryNg OR X_SystemInfo.SecBatteryNg;
+	X_SystemInfo.PWRNg[0] := X_SystemInfo.PriPWRNg OR X_SystemInfo.SecPWRNg;
+	X_SystemInfo.PLKNg[0] := NOT X_PLC161_CPU_Status.PLKModuleOk;
+	X_SystemInfo.PLKRedunNg[0] := NOT (X_PLC161_CPU_Status.PLKRedundancyOk AND X_PLC161_CPU_Status.PLKLinkOk01 AND X_PLC161_CPU_Status.PLKLinkOk02);
+	X_SystemInfo.NoBumpless := X_PLC161_CPU_Status.NoBumpless;
+	PreValueCmp4EVENTLOG(X_SystemInfo.BatteryNg, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.BatteryNg', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.BatteryNg, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.StatusInput01, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_CPU_Status.StatusInput01', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.StatusInput01, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.RIFModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.RIFModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.RIFModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.RIFLinkOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.RIFLinkOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.RIFLinkOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.PLKModuleOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.PLKModuleOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.PLKModuleOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.PLKLinkOk01, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.PLKLinkOk01', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.PLKLinkOk01, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.PLKLinkOk02, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.PLKLinkOk02', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.PLKLinkOk02, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.PLKRedundancyOk, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.PLKRedundancyOk', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.PLKRedundancyOk, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(witness_delay.Q, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.WitnessEtherError', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, witness_delay_buf, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(partner_delay.Q, userEVENTLOG_ERR_SYSTEM_OCCURRED, userEVENTLOG_ERR_SYSTEM_RESTORED, 'X_PLC161_CPU_Status.PartnerEtherError', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, partner_delay_buf, ArEventLogWrite_0.Execute);
+	PreValueCmp4EVENTLOG(X_PLC161_CPU_Status.NoBumpless, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_PLC161_CPU_Status.NoBumpless', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_PLC161_CPU_Status_buf.NoBumpless, ArEventLogWrite_0.Execute);
+	colalm_delay(IN:=colalm, PT:=T#5s);
+	X_PLC161_CPU_Status.CollectiveAlarm := colalm_delay.Q;
+
+	X_SystemInfo.SystemTime := DINT_TO_INT(X_PLC161_CPU_Status.SystemTime / 1000000);
+	X_SystemInfo.CollectiveAlarm := X_PLC161_CPU_Status.CollectiveAlarm;
+	IF X_SystemInfo.TimeSync THEN
+		X_SystemInfo.RTCtime.year := X_SystemInfo.RTCtime.year + 2000;
+		RTC_settime(ADR(X_SystemInfo.RTCtime));
+		X_SystemInfo.RTCtime.year := X_SystemInfo.RTCtime.year - 2000;
+		X_SystemInfo.TimeSync := FALSE;
+	END_IF
+
+	PreValueCmp4EVENTLOG(X_SystemInfo.CollectiveAlarm, userEVENTLOG_ERR_SYSTEM_RESTORED, userEVENTLOG_ERR_SYSTEM_OCCURRED, 'X_SystemInfo.CollectiveAlarm', ArEventLogWrite_0.Done, strAddData, ArEventLogWrite_0.EventID, X_SystemInfo_buf.CollectiveAlarm, ArEventLogWrite_0.Execute);
+	ArEventLogWrite_0(AddData := ADR(strAddData), AddDataSize := strlen(ADR(strAddData))+1);
+	 
+END_PROGRAM
